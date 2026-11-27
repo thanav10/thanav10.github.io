@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Thanav Amaravadi: Computer Science (Data Science) student at York University seeking software, data and ML co-op roles.">
 <title>Thanav Amaravadi — ASCII World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +19,7 @@
     background:var(--bg);color:var(--fg);
     font-family:'JetBrains Mono',monospace;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    min-height:100vh;overflow:hidden;padding:10px;-webkit-user-select:none;user-select:none;
+    min-height:100vh;overflow-x:hidden;padding:10px;-webkit-user-select:none;user-select:none;
   }
   ::selection{background:var(--accent);color:#04110d}
   /* ===== ASCII banner heading ===== */
@@ -64,6 +65,21 @@
   .curs{color:var(--accent);animation:blink 1.05s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
   @media(max-width:560px){#statusbar .role{display:none}}
+  #tagline{margin-top:8px;font-size:clamp(12px,1.8vw,15px);color:var(--fg)}
+  #tagline b{color:var(--accent);font-weight:500}
+  #nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #nav button,#nav a{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg);background:#0d0f16;
+    border:1px solid var(--dimmer);border-radius:6px;padding:6px 11px;cursor:pointer;text-decoration:none;
+  }
+  #nav button:hover,#nav a:hover,#nav button:focus-visible,#nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+  #nav a.resume{border-color:var(--accent);color:var(--accent)}
+  #panel .xbtn{
+    position:sticky;top:0;align-self:flex-end;margin-bottom:-28px;
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--fg);background:#0d0f16;
+    border:1px solid var(--dimmer);border-radius:6px;padding:4px 10px;cursor:pointer;z-index:2;
+  }
+  #panel .xbtn:hover,#panel .xbtn:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
   #world{
     width:100%;max-width:920px;
     background:#05060a;border:1px solid var(--dimmer);border-radius:10px;
@@ -72,7 +88,7 @@
   }
   pre#screen{
     font-family:'JetBrains Mono',monospace;line-height:1.0;
-    font-size:clamp(7px,1.55vw,14px);letter-spacing:0;white-space:pre;
+    font-size:clamp(6px,1.4vw,13px);letter-spacing:0;white-space:pre;
     margin:0;color:var(--fg);
   }
   /* info panel */
@@ -82,7 +98,7 @@
     background:rgba(5,6,10,.96);backdrop-filter:blur(3px);
     border:1px solid var(--accent);border-radius:8px;
     display:none;flex-direction:column;padding:clamp(18px,3vw,32px);overflow-y:auto;
-    box-shadow:0 0 40px rgba(94,234,212,.08);
+    box-shadow:0 0 40px rgba(94,234,212,.08);z-index:10;
   }
   #panel.show{display:flex;animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(calc(-50% + 8px))}to{opacity:1;transform:translateY(-50%)}}
@@ -111,13 +127,14 @@
   .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}
   .dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
   @media(min-width:641px){.dpad{display:none}}
+  @media(max-width:640px){#world{min-height:62vh;display:flex;align-items:center}}
   /* intro toast */
   #toast{
     position:absolute;top:16px;left:50%;transform:translateX(-50%);
     background:rgba(13,15,22,.9);border:1px solid var(--dimmer);
     color:var(--fg);font-size:clamp(11px,1.7vw,13px);padding:8px 16px;border-radius:999px;
     white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;
-    transition:opacity .4s;z-index:5;
+    transition:opacity .4s;z-index:5;pointer-events:none;
   }
   #toast.hide{opacity:0}
   .prompt{color:var(--gold)}
@@ -160,6 +177,15 @@
         <span class="found" id="foundtxt">0/5</span>
       </div>
     </div>
+    <p id="tagline">Computer Science (Data Science) @ York University · seeking <b>software, data &amp; ML</b> co-op roles</p>
+    <nav id="nav" aria-label="Quick links">
+      <button data-node="about">About</button>
+      <button data-node="experience">Experience</button>
+      <button data-node="projects">Projects</button>
+      <button data-node="skills">Skills</button>
+      <button data-node="contact">Contact</button>
+      <a class="resume" href="resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    </nav>
   </div>
 
   <div id="world">
@@ -170,18 +196,19 @@
       <div class="dmsg"></div>
       <div class="dsub">…just kidding. respawning.</div>
     </div>
-    <div id="panel">
+    <div id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitle">
+      <button class="xbtn" id="pClose" aria-label="Close">✕ close</button>
       <div class="eyebrow" id="pEyebrow"></div>
       <h2 id="pTitle"></h2>
       <div id="pBody"></div>
-      <div class="closehint">press <b>ESC</b> or <b>↓</b> to walk away</div>
+      <div class="closehint">press <b>ESC</b> / <b>↓</b> or click <b>✕ close</b> to walk away</div>
     </div>
   </div>
 
   <div id="controls">
     <div class="hint">
       <b>← ↑ → ↓</b> move &nbsp;·&nbsp; <b>E / ↑</b> enter node &nbsp;·&nbsp; <b>ESC</b> exit<br>
-      walk into <span class="prompt">[ ? ]</span> nodes to reveal my info
+      walk into <span class="prompt">[ ? ]</span> nodes to reveal my info, or use the quick links above
     </div>
     <div class="dpad">
       <button class="up" id="bUp">↑</button>
@@ -201,10 +228,11 @@ const COLS=110, ROWS=30;
 /* ----- content for each node ----- */
 const NODES={
   about:{eyebrow:"Node · About",title:"Who is Thanav?",rows:[
-    {rt:"Computer Science @ York University",rs:"Specialized Honours BSc · grad Fall 2027",rb:"Most people code for a paycheck. I code for the moment it clicks — a 30s query down to 0.3s, a neural net that finally converges, a hack that turns elegant. I don't just write code, I dissect it, and that obsession ships real things: a CV triage model, a RAG research agent, a site serving 10K+ users. Curious, ruthless with my own code, never done at \"it works.\""}
+    {rt:"Computer Science @ York University",rs:"Specialized Honours BSc · Data Science specialization · expected grad April 2028",rb:"Most people code for a paycheck. I code for the moment it clicks — a 30s query down to 0.3s, a neural net that finally converges, a hack that turns elegant. I don't just write code, I dissect it, and that obsession ships real things: a CV triage model, a RAG research agent, a site serving 10K+ users. Curious, ruthless with my own code, never done at \"it works.\""}
   ]},
   experience:{eyebrow:"Node · Experience",title:"Where I've worked",rows:[
-    {rt:"Canada Life — Software Developer Intern",rs:"Fall/Winter 2026 · current",rb:"Building and shipping software as a developer intern on the team, working alongside engineers to deliver production features."},
+    {rt:"Intact — Software Developer (Co-op)",rs:"Jan–Apr 2027 · Toronto, ON · incoming",rb:"Joining Intact for the Winter 2027 term as a software developer co-op."},
+    {rt:"Canada Life — Software Developer Intern",rs:"Sep–Dec 2026 · current",rb:"Building and shipping software as a developer intern on the team, working alongside engineers to deliver production features."},
     {rt:"CARFAX — Data Mapper Intern",rs:"May–Aug 2026 · London, ON",rb:"Formatted and collected data across JSON, XML, and CSV to feed and support models. Wrote Python & bash to process data across multiple source systems and administered database pipelines in Linux/Unix — shipping inside an Agile team, tracking work in JIRA and reporting to engineering & product stakeholders."},
     {rt:"Dr.Cars Auto — UI/UX Developer Intern",rs:"Jun–Aug 2025 · Remote, Dubai market",rb:"Built and deployed a fully responsive WordPress car-rental site serving customers across Dubai — dynamic vehicle listings, booking systems, and multilingual (Arabic/English RTL) support. Integrated Google Maps API, dynamic filtering, and SMTP booking; optimized with WebP, lazy loading, and CSS minification to a 95+ PageSpeed score and 40% faster loads for 10K+ monthly users, supporting 20% booking growth in Q3."},
     {rt:"Lassonde Congress — CS Delegate",rs:"Sep 2024–Apr 2025 · York University",rb:"Represented 500+ CS students in faculty governance, proposing lab and dev-environment upgrades and pushing for emerging tech in the curriculum. Built a Python tool (Google Calendar + Zoom + Selenium) that cut weekly scheduling overhead 75%, from 3 hours to 45 minutes."},
@@ -230,7 +258,8 @@ const NODES={
   ]},
   contact:{eyebrow:"Node · Contact",title:"Let's build something",rows:[
     {rt:"Email",rb:"<a href='mailto:thanav.v@gmail.com'>thanav.v@gmail.com</a>"},
-    {rt:"Links",rb:"<a href='https://github.com/thanav10' target='_blank'>github.com/thanav10</a> · <a href='https://linkedin.com/in/thanav-amaravadi' target='_blank'>linkedin.com/in/thanav-amaravadi</a>"}
+    {rt:"Links",rb:"<a href='https://github.com/thanav10' target='_blank'>github.com/thanav10</a> · <a href='https://linkedin.com/in/thanav-amaravadi' target='_blank'>linkedin.com/in/thanav-amaravadi</a>"},
+    {rt:"Resume",rb:"<a href='resume.pdf' target='_blank' rel='noopener'>Download my resume (PDF)</a>"}
   ]}
 };
 
@@ -447,6 +476,7 @@ function showToast(t){toast.textContent=t;toast.classList.remove('hide');toastT=
 
 addEventListener('keydown',e=>{
   const k=e.key;
+  if((k===' '||k==='Enter')&&e.target.closest&&e.target.closest('button,a'))return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
   if(panel.classList.contains('show')){
     if(k==='Escape'||k==='ArrowDown'){closePanel();}
@@ -468,6 +498,20 @@ hold('bLeft',()=>move(-2,0));
 hold('bRight',()=>move(2,0));
 hold('bDown',()=>{ if(panel.classList.contains('show'))closePanel(); else move(0,1);});
 hold('bUp',()=>{ const n=nodeAt(player.x,player.y); if(n)tryEnter(); else move(0,-1);});
+
+/* quick links + close button (mouse / touch / screen-reader friendly) */
+document.querySelectorAll('#nav button[data-node]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if(dead)return;
+    const key=b.dataset.node;
+    const isNew=!found.has(key);
+    openPanel(key);
+    if(isNew){found.add(key);updateCounter();render();
+      if(!secretRevealed&&coreComplete())setTimeout(revealSecret,600);}
+    document.getElementById('pClose').focus();
+  });
+});
+document.getElementById('pClose').addEventListener('click',closePanel);
 
 /* boot */
 render();
