@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#07080b;--fg:#c9d1d9;--dim:#4b5263;--dimmer:#282d38;
+    --bg:#07080b;--fg:#c9d1d9;--dim:#8b94a3;--muted:#b6bfcc;--dimmer:#282d38;
     --accent:#5eead4;--accent2:#818cf8;--gold:#fbbf24;--player:#5eead4;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -88,7 +88,7 @@
   }
   pre#screen{
     font-family:'JetBrains Mono',monospace;line-height:1.0;
-    font-size:clamp(6px,1.4vw,13px);letter-spacing:0;white-space:pre;
+    font-size:clamp(3px,calc((100vw - 64px) / 67),13px);letter-spacing:0;white-space:pre;
     margin:0;color:var(--fg);
   }
   /* info panel */
@@ -108,8 +108,12 @@
   #panel .row:first-of-type{border-top:none}
   #panel .rt{font-weight:700;font-size:clamp(13px,1.9vw,16px);color:var(--fg)}
   #panel .rs{color:var(--accent2);font-size:12px;margin:2px 0 5px}
-  #panel .rb{color:var(--dim);font-size:clamp(12px,1.7vw,14px);line-height:1.55}
-  #panel .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  #panel .rb{color:var(--muted);font-size:clamp(12px,1.7vw,14px);line-height:1.55}
+  #panel .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #panel .tag.c{border-color:rgba(94,234,212,.35);color:var(--accent)}
+  #panel .why{margin-top:8px;padding-left:10px;border-left:2px solid var(--accent2);color:var(--muted);font-size:clamp(12px,1.6vw,13px);line-height:1.5}
+  #panel .why b{color:var(--accent2);font-weight:500}
+  #panel .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:13px}
   #panel .tag{border:1px solid var(--dimmer);border-radius:6px;padding:4px 9px;font-size:12px;color:var(--fg)}
   #panel .closehint{margin-top:20px;color:var(--dim);font-size:12px;padding-top:14px;border-top:1px solid var(--dimmer)}
   #panel .closehint b{color:var(--accent)}
@@ -126,8 +130,12 @@
   .dpad button:active{background:var(--accent);color:#04110d}
   .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}
   .dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
-  @media(min-width:641px){.dpad{display:none}}
-  @media(max-width:640px){#world{min-height:62vh;display:flex;align-items:center}}
+  @media(min-width:641px) and (pointer:fine){.dpad{display:none}}
+  @media(max-width:640px){#nav button,#nav a{padding:10px 13px;font-size:13px}}
+  pre#screen{cursor:pointer}
+  .touch-only{display:none}
+  @media(pointer:coarse){.touch-only{display:inline}.key-only{display:none}}
+  @media(max-width:640px){#world{min-height:56vh;display:flex;align-items:center}}
   /* intro toast */
   #toast{
     position:absolute;top:16px;left:50%;transform:translateX(-50%);
@@ -190,7 +198,7 @@
 
   <div id="world">
     <pre id="screen"></pre>
-    <div id="toast">Use <b>arrow keys</b> to walk. Step onto a glowing node and press <b>↑</b> / <b>E</b>.</div>
+    <div id="toast"><span class="key-only">Use <b>arrow keys</b> to walk. Step onto a glowing node and press <b>↑</b> / <b>E</b>.</span><span class="touch-only">Tap a glowing <b>[ ? ]</b> node to open it</span></div>
     <div id="deathOverlay">
       <div class="dtitle">☠ YOU DIED</div>
       <div class="dmsg"></div>
@@ -201,13 +209,14 @@
       <div class="eyebrow" id="pEyebrow"></div>
       <h2 id="pTitle"></h2>
       <div id="pBody"></div>
-      <div class="closehint">press <b>ESC</b> / <b>↓</b> or click <b>✕ close</b> to walk away</div>
+      <div class="closehint"><span class="key-only">press <b>ESC</b> / <b>↓</b> or </span>tap <b>✕ close</b> to walk away</div>
     </div>
   </div>
 
   <div id="controls">
     <div class="hint">
-      <b>← ↑ → ↓</b> move &nbsp;·&nbsp; <b>E / ↑</b> enter node &nbsp;·&nbsp; <b>ESC</b> exit<br>
+      <span class="key-only"><b>← ↑ → ↓</b> move &nbsp;·&nbsp; <b>E / ↑</b> enter node &nbsp;·&nbsp; <b>ESC</b> exit &nbsp;·&nbsp; or click a node<br></span>
+      <span class="touch-only"><b>tap</b> a node or use the d-pad<br></span>
       walk into <span class="prompt">[ ? ]</span> nodes to reveal my info, or use the quick links above
     </div>
     <div class="dpad">
@@ -232,16 +241,16 @@ const NODES={
   ]},
   experience:{eyebrow:"Node · Experience",title:"Where I've worked",rows:[
     {rt:"Intact — Software Developer (Co-op)",rs:"Jan–Apr 2027 · Toronto, ON · incoming",rb:"Joining Intact for the Winter 2027 term as a software developer co-op."},
-    {rt:"Canada Life — Software Developer Intern",rs:"Sep–Dec 2026 · current",rb:"Building and shipping software as a developer intern on the team, working alongside engineers to deliver production features."},
-    {rt:"CARFAX — Data Mapper Intern",rs:"May–Aug 2026 · London, ON",rb:"Formatted and collected data across JSON, XML, and CSV to feed and support models. Wrote Python & bash to process data across multiple source systems and administered database pipelines in Linux/Unix — shipping inside an Agile team, tracking work in JIRA and reporting to engineering & product stakeholders."},
-    {rt:"Dr.Cars Auto — UI/UX Developer Intern",rs:"Jun–Aug 2025 · Remote, Dubai market",rb:"Built and deployed a fully responsive WordPress car-rental site serving customers across Dubai — dynamic vehicle listings, booking systems, and multilingual (Arabic/English RTL) support. Integrated Google Maps API, dynamic filtering, and SMTP booking; optimized with WebP, lazy loading, and CSS minification to a 95+ PageSpeed score and 40% faster loads for 10K+ monthly users, supporting 20% booking growth in Q3."},
-    {rt:"Lassonde Congress — CS Delegate",rs:"Sep 2024–Apr 2025 · York University",rb:"Represented 500+ CS students in faculty governance, proposing lab and dev-environment upgrades and pushing for emerging tech in the curriculum. Built a Python tool (Google Calendar + Zoom + Selenium) that cut weekly scheduling overhead 75%, from 3 hours to 45 minutes."},
+    {rt:"Canada Life — Software Developer Intern",rs:"Sep–Dec 2026 · current",rb:"Led an end-to-end database migration from a legacy Microsoft Access database to SQL, owning schema design, data transfer and validation. Developed features for an application with a Java backend and a TypeScript + React frontend in an agile engineering team.",comp:["SQL","Data migration","Java","TypeScript / React","Agile"]},
+    {rt:"CARFAX — Data Mapper Intern",rs:"May–Aug 2026 · London, ON",rb:"Formatted and collected data across JSON, XML, and CSV to feed and support models. Wrote Python & bash to process data across multiple source systems and administered database pipelines in Linux/Unix — shipping inside an Agile team, tracking work in JIRA and reporting to engineering & product stakeholders.",comp:["Data engineering","Python","Bash","Linux","Agile"]},
+    {rt:"Dr.Cars Auto — UI/UX Developer Intern",rs:"Jun–Aug 2025 · Remote, Dubai market",rb:"Built and deployed a fully responsive WordPress car-rental site serving customers across Dubai — dynamic vehicle listings, booking systems, and multilingual (Arabic/English RTL) support. Integrated Google Maps API, dynamic filtering, and SMTP booking; optimized with WebP, lazy loading, and CSS minification to a 95+ PageSpeed score and 40% faster loads for 10K+ monthly users, supporting 20% booking growth in Q3.",comp:["Web performance","UI/UX","APIs","Responsive design"]},
+    {rt:"Lassonde Congress — CS Delegate",rs:"Sep 2024–Apr 2025 · York University",rb:"Represented 500+ CS students in faculty governance, proposing lab and dev-environment upgrades and pushing for emerging tech in the curriculum. Built a Python tool (Google Calendar + Zoom + Selenium) that cut weekly scheduling overhead 75%, from 3 hours to 45 minutes.",comp:["Leadership","Automation","Python"]},
     {rt:"The Spectrum Mill — Tech & Ops Officer",rs:"Nov 2021–Feb 2023 · Remote, Dubai",rb:"Ran backend infrastructure for a student-funded autism-awareness startup. Deployed relational databases for supporter and org records, engineered ETL pipelines and schemas for cross-departmental data flow, and administered secure, high-availability backend systems — with query optimization and validation keeping referential integrity across 500+ records."}
   ]},
   projects:{eyebrow:"Node · Projects",title:"Things I've built",rows:[
-    {rt:"Triage AI",rs:"AI Hack 2024 — 5th of 40+ teams · Python, YOLOv8, MiDaS",rb:"A wound-assessment system for emergency triage: YOLOv8 detection + MiDaS depth estimation scoring severity 0–100, mapped to clinical triage bands. 92% accuracy vs. medical AI benchmarks, with a clinician override built in."},
-    {rt:"EquityLens",rs:"2025–present · Python, SQL, PostgreSQL, Flask, Docker",rb:"A RAG-based financial research agent — SQL schemas and Python pipelines over 13 technical indicators, with Power BI dashboards for non-technical users and Git-versioned CI/CD on Linux."},
-    {rt:"Chess AI",rs:"2023–2024 · CNN + minimax hybrid, PyTorch",rb:"Five iterative releases over six months, evolving from material-counting heuristics to a CNN move-predictor (trained on Lichess games) paired with 5-ply minimax + alpha-beta pruning."}
+    {rt:"Triage AI",rs:"AI Hack 2024 — 5th of 40+ teams · Python, YOLOv8, MiDaS",rb:"A wound-assessment system for emergency triage: YOLOv8 detection + MiDaS depth estimation scoring severity 0–100, mapped to clinical triage bands. 92% accuracy vs. medical AI benchmarks, with a clinician override built in.",comp:["Computer vision","Deep learning","Python"],why:"Started from a 5-hour emergency-room wait: I wanted to see whether a model could help sort who needs care first.",links:[/* {label:"GitHub",url:"https://github.com/thanav10/REPO"}, {label:"Demo",url:"https://..."} */]},
+    {rt:"EquityLens",rs:"2025–present · Python, SQL, PostgreSQL, Flask, Docker",rb:"A RAG-based financial research agent — SQL schemas and Python pipelines over 13 technical indicators, with Power BI dashboards for non-technical users and Git-versioned CI/CD on Linux.",comp:["RAG / LLMs","Data pipelines","SQL","Docker"],links:[/* {label:"GitHub",url:"https://github.com/thanav10/REPO"} */]},
+    {rt:"Chess AI",rs:"2023–2024 · CNN + minimax hybrid, PyTorch",rb:"Five iterative releases over six months, evolving from material-counting heuristics to a CNN move-predictor (trained on Lichess games) paired with 5-ply minimax + alpha-beta pruning.",comp:["Deep learning","Search algorithms","PyTorch"],why:"Built to improve my own chess game, then kept going to see how far a learned evaluation could push a classical search.",links:[/* {label:"GitHub",url:"https://github.com/thanav10/REPO"} */]}
   ]},
   skills:{eyebrow:"Node · Skills",title:"Tools I work with",rows:[
     {rt:"Languages",tags:["Python","C / C++","Java","SQL","PostgreSQL","MySQL","Bash"]},
@@ -258,7 +267,7 @@ const NODES={
   ]},
   contact:{eyebrow:"Node · Contact",title:"Let's build something",rows:[
     {rt:"Email",rb:"<a href='mailto:thanav.v@gmail.com'>thanav.v@gmail.com</a>"},
-    {rt:"Links",rb:"<a href='https://github.com/thanav10' target='_blank'>github.com/thanav10</a> · <a href='https://linkedin.com/in/thanav-amaravadi' target='_blank'>linkedin.com/in/thanav-amaravadi</a>"},
+    {rt:"Links",rb:"<a href='https://github.com/thanav10' target='_blank' rel='noopener'>github.com/thanav10</a> · <a href='https://www.linkedin.com/in/thanav-amaravadi/' target='_blank' rel='noopener'>linkedin.com/in/thanav-amaravadi</a>"},
     {rt:"Resume",rb:"<a href='resume.pdf' target='_blank' rel='noopener'>Download my resume (PDF)</a>"}
   ]}
 };
@@ -383,6 +392,7 @@ function render(){
     html+='\n';
   }
   screen.innerHTML=html;
+  if(typeof probe!=='undefined')screen.appendChild(probe);
 }
 
 /* ----- interaction ----- */
@@ -431,6 +441,9 @@ function openPanel(key){
     if(r.rs)h+=`<div class="rs">${r.rs}</div>`;
     if(r.rb)h+=`<div class="rb">${r.rb}</div>`;
     if(r.tags)h+=`<div class="tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+    if(r.comp)h+=`<div class="tags" aria-label="Competencies">${r.comp.map(t=>`<span class="tag c">${t}</span>`).join('')}</div>`;
+    if(r.why)h+=`<div class="why"><b>Why I built it:</b> ${r.why}</div>`;
+    if(r.links&&r.links.length)h+=`<div class="links">${r.links.map(l=>`<a href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')}</div>`;
     d.innerHTML=h;b.appendChild(d);
   });
   panel.classList.add('show');
@@ -512,6 +525,28 @@ document.querySelectorAll('#nav button[data-node]').forEach(b=>{
   });
 });
 document.getElementById('pClose').addEventListener('click',closePanel);
+
+/* tap or click a node on the map to jump there and open it */
+var probe=document.createElement('span');
+probe.textContent='M';probe.style.cssText='position:absolute;visibility:hidden;white-space:pre';
+screen.appendChild(probe);
+screen.addEventListener('click',e=>{
+  if(paused||dead)return;
+  const r=screen.getBoundingClientRect();
+  const cw=probe.getBoundingClientRect().width||(r.width/COLS);
+  const ch=r.height/ROWS;
+  const cx=(e.clientX-r.left)/cw, cy=(e.clientY-r.top)/ch;
+  let best=null,bd=Infinity;
+  for(const n of nodes){
+    if(n.secret&&!secretRevealed)continue;
+    const dx=Math.abs(cx-n.x)/4, dy=Math.abs(cy-(n.y+.5))/1.6; // node box + label
+    const d=Math.max(dx,dy);
+    if(d<1&&d<bd){bd=d;best=n;}
+  }
+  if(!best)return;
+  player.x=best.x;player.y=best.y;render();
+  tryEnter();
+});
 
 /* boot */
 render();
